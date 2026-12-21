@@ -1,20 +1,47 @@
 ---
+/**
+ * BaseLayout.astro — shared page shell for every page on the site.
+ *
+ * Provides: <head> metadata (title, description, canonical URL, Open Graph tags),
+ * the header with name + navigation, the footer, and a "background" slot.
+ *
+ * Layering: anything passed to the "background" slot (the boids canvas on the home
+ * page) renders BEFORE <main>, so it sits underneath the page content instead of
+ * drawing over the artwork.
+ */
+// Archivo with its width axis (wdth), self-hosted so no third-party font requests.
+import "@fontsource-variable/archivo/wdth.css";
 import "~/styles/reset.css";
 import "~/styles/base.css";
 import smartypants from "smartypants";
 
-const siteName = "William Applewhite - Portfolio";
+const siteName = "William Applewhite";
 
 export interface Props {
   title: string;
   description: string;
+  /** Absolute or root-relative URL of a share image, plus its alt text. */
   image?: { src: string; alt: string };
+  /** Set true for pages that shouldn't appear in search results. */
+  noindex?: boolean;
 }
 
-const { title, description, image } = Astro.props;
+const { title, description, image, noindex = false } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+// Home page shows just the title; other pages get "Page · William Applewhite".
 const pageTitle = Astro.url.pathname === "/" ? title : `${title} · ${siteName}`;
+// Open Graph requires an absolute image URL.
+const ogImage = image ? new URL(image.src, Astro.site).href : undefined;
+
+// Navigation; the current page gets aria-current for styling and screen readers.
+const nav = [
+  { href: "/", label: "Work" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+const current = Astro.url.pathname.replace(/\/$/, "") || "/";
+const year = new Date().getFullYear();
 ---
 
 <html lang="en">
@@ -22,6 +49,8 @@ const pageTitle = Astro.url.pathname === "/" ? title : `${title} · ${siteName}`
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#f6f6f3" />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title set:html={smartypants(pageTitle, 1)} />
@@ -32,81 +61,137 @@ const pageTitle = Astro.url.pathname === "/" ? title : `${title} · ${siteName}`
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content={siteName} />
-    {image && (
-      <>
-        <meta property="og:image" content={image.src} />
-        <meta property="og:image:alt" content={image.alt} />
-      </>
-    )}
-
-    <!-- Minimal navbar styles (no Tailwind) -->
-    <style>
-      .navbar {
-        position: sticky;
-        top: 0;
-        z-index: 50;
-        backdrop-filter: saturate(180%) blur(8px);
-        background: rgba(255,255,255,0.85);
-        border-bottom: 1px solid rgba(0,0,0,0.08);
-      }
-      .navbar-inner {
-        max-width: 72rem;
-        margin: 0 auto;
-        padding: 0.75rem 0 0.75rem 0.5rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-      .brand {
-        font-weight: 700;
-        font-size: clamp(1.5rem, 2vw + 1rem, 2.5rem);
-        line-height: 1.1;
-        letter-spacing: -0.01em;
-        color: #111827;
-        text-decoration: none;
-      }
-      .brand:hover { opacity: 0.8; }
-      .links {
-        display: flex;
-        gap: 1.25rem;
-        font-size: 0.95rem;
-        font-weight: 500;
-      }
-      .links a {
-        color: #111827;
-        text-decoration: none;
-      }
-      .links a:hover { text-decoration: underline; }
-
-      /* NEW: ensure page content sits above the fixed Boids layer (z-index: 1) */
-      .site-content {
-        position: relative;
-        z-index: 1;
-      }
-
-      @media (max-width: 480px) {
-        .navbar-inner { padding: 0.5rem 0.75rem; }
-        .links { gap: 0.9rem; font-size: 0.9rem; }
-      }
-    </style>
+    {
+      ogImage && (
+        <>
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:alt" content={image?.alt} />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
   </head>
 
   <body>
-    <header class="navbar">
-      <nav class="navbar-inner">
-        <a href="/" class="brand">William Applewhite</a>
-        <div class="links">
-          <a href="/">Portfolio</a>
-          <a href="/exhibition">Exhibition</a>
-          <a href="/about">About</a>
-          <a href="/contact">Contact</a>
-        </div>
+    <slot name="background" />
+
+    <header class="site-header">
+      <a href="/" class="brand">William Applewhite</a>
+      <nav aria-label="Main">
+        <ul class="nav">
+          {
+            nav.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={current === item.href ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
       </nav>
     </header>
 
-    <!-- Wrap content so it layers above the fixed boids background -->
     <main class="site-content">
       <slot />
     </main>
+
+    <footer class="site-footer">
+      <p>&copy; {year} William Applewhite, Durham, North Carolina</p>
+      <ul>
+        <li>
+          <a href="https://instagram.com/crittr_not_critter" rel="me noopener"
+            >Instagram</a
+          >
+        </li>
+        <li><a href="mailto:wapplewhite4@gmail.com">Email</a></li>
+        <li><a href="/exhibition">Past exhibition</a></li>
+      </ul>
+    </footer>
   </body>
 </html>
+
+<style>
+  /* Header: name on the left, navigation on the right; wraps on narrow screens. */
+  .site-header {
+    position: relative;
+    z-index: 2; /* above the boids layer and page content */
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding: clamp(1.25rem, 3vw, 2.25rem) var(--gutter) clamp(1rem, 2.5vw, 2rem);
+    background: var(--board);
+  }
+
+  /* The one bold typographic moment: the name set in Archivo's widest cut. */
+  .brand {
+    font-size: clamp(1.45rem, 1rem + 2.2vw, 2.6rem);
+    font-weight: 650;
+    font-variation-settings: "wdth" 125;
+    letter-spacing: -0.015em;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .nav {
+    display: flex;
+    gap: clamp(1rem, 2.5vw, 2rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--step-0);
+  }
+
+  .nav a {
+    text-decoration: none;
+    color: var(--graphite);
+    padding-block: 0.25rem;
+  }
+
+  .nav a:hover {
+    color: var(--ink);
+  }
+
+  /* Current page: ink colour with a ruled underline, like a drafting mark. */
+  .nav a[aria-current="page"] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--ink);
+  }
+
+  /* Page content sits above the fixed boids canvas. */
+  .site-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .site-footer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding: 2.5rem var(--gutter) 2.5rem;
+    color: var(--graphite);
+    font-size: var(--step-sm);
+  }
+
+  .site-footer p {
+    margin: 0;
+  }
+
+  .site-footer ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>
