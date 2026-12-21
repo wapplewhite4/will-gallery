@@ -1,53 +1,137 @@
+/*
+ * base.css — site-wide design tokens and shared styles (light mode only).
+ *
+ * Palette is drawn from the work itself: board-white ground, blue-black pen ink,
+ * graphite pencil for secondary text and ruled lines, and the deep red that recurs in
+ * the paintings as the single accent (focus rings and link hover only).
+ *
+ * Type is one family, Archivo (variable, self-hosted via @fontsource, imported in
+ * BaseLayout.astro). The name in the
+ * header uses its wide width axis; everything else uses the normal width.
+ *
+ * `.frame` draws the drafting-style border used around the gallery: thin ruled lines
+ * that overshoot each corner, echoing the pencil frame lines on the boards.
+ */
 :root {
-  color-scheme: light dark;
+  /* Explicitly light-only so browsers don't auto-darken form controls or scrollbars. */
+  color-scheme: light;
 
-  /* Base colors */
-  --bg: #ffffff;
-  --bg-dark: #000000;
+  /* Colour tokens */
+  --board: #f6f6f3; /* page ground, a neutral board white */
+  --paper: #fcfcfa; /* slightly lifted surface for notices */
+  --ink: #1c1f24; /* primary text, blue-black like pen ink */
+  --graphite: #62666d; /* secondary text */
+  --rule: #c9cac4; /* hairlines and frame lines */
+  --accent: #b02a2f; /* the red from the work; used sparingly */
 
-  --surface: #ffffff;
-  --surface-dark: #0f0f0f;
+  /* Type */
+  --font: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --step-sm: 0.875rem; /* small print, captions */
+  --step-0: 1.0625rem; /* body (17px; Archivo runs small) */
+  --step-1: 1.1875rem; /* lead paragraphs */
+  --step-2: clamp(1.6rem, 1.2rem + 1.6vw, 2.25rem); /* page headings */
 
-  --muted-bg: #fafafa;
-  --muted-bg-dark: #111111;
+  /* Layout */
+  --gutter: clamp(16px, 3vw, 40px); /* outer page margin */
+  --measure: 62ch; /* comfortable reading width */
+  --tick: 10px; /* how far frame lines overshoot their corners */
+}
 
-  --text: #000000;
-  --text-dark: #ffffff;
-
-  --muted-text: rgba(0, 0, 0, 0.7);
-  --muted-text-dark: rgba(255, 255, 255, 0.75);
-
-  --border: rgba(0, 0, 0, 0.12);
-  --border-dark: rgba(255, 255, 255, 0.18);
-
-  --font:
-    system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+html {
+  background: var(--board);
 }
 
 body {
-  background-color: light-dark(var(--bg), var(--bg-dark));
-  color: light-dark(var(--text), var(--text-dark));
+  background: var(--board);
+  color: var(--ink);
   font-family: var(--font);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+
+  /* Column layout so the footer sits at the bottom even on short pages. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 
-.nav-back {
-  margin-bottom: 16px;
+/* <main> takes the spare height, pushing the footer down. */
+body > main {
+  flex: 1;
 }
 
-.nav-back a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  border: 1px solid light-dark(var(--border), var(--border-dark));
-  text-decoration: none;
+a {
   color: inherit;
-  font-size: 14px;
-  font-weight: 600;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
 }
 
-.nav-back a:hover {
-  background: light-dark(var(--muted-bg), var(--muted-bg-dark));
+a:hover {
+  text-decoration-color: var(--accent);
+}
+
+/* One visible, consistent keyboard focus style across the site. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Shared page heading used by About, Contact and Exhibition. */
+.page-title {
+  font-size: var(--step-2);
+  font-weight: 600;
+  font-variation-settings: "wdth" 112;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  margin: 0 0 1.5rem;
+}
+
+/* Narrow text column for prose pages. */
+.prose {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4.5rem) var(--gutter) 4rem;
+}
+
+.prose p {
+  margin: 0 0 1.1em;
+}
+
+.prose .lead {
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+
+/*
+ * Drafting frame: lines are drawn on a pseudo-element that is pushed out by --tick on
+ * every side; each line spans that pseudo-element's full length, so it overshoots the
+ * corner by --tick, like hand-ruled border lines on a board.
+ */
+.frame {
+  position: relative;
+}
+
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--tick));
+  pointer-events: none;
+  background:
+    linear-gradient(var(--rule) 0 0) 0 var(--tick) / 100% 1px no-repeat,
+    linear-gradient(var(--rule) 0 0) 0 calc(100% - var(--tick)) / 100% 1px
+    no-repeat,
+    linear-gradient(var(--rule) 0 0) var(--tick) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--rule) 0 0) calc(100% - var(--tick)) 0 / 1px 100%
+    no-repeat;
+}
+
+/* Screen-reader-only text (e.g. lightbox captions kept in the DOM). */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

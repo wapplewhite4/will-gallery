@@ -1,0 +1,41 @@
+/*
+ * lightbox.css — PhotoSwipe theme for the portfolio lightbox (imported by index.astro).
+ *
+ * Global (not scoped) because PhotoSwipe builds its DOM at runtime. Uses a board-white
+ * background instead of black, so pieces are seen on a ground similar to how they hang,
+ * and styles the caption bar (title + year, then medium + size).
+ */
+
+/* PhotoSwipe's own class names use BEM (pswp__x), so allow them here. */
+/* stylelint-disable selector-class-pattern */
+
+.pswp {
+  --pswp-bg: var(--board);
+  --pswp-icon-color: var(--ink);
+  --pswp-icon-color-secondary: var(--board);
+  --pswp-icon-stroke-color: var(--board);
+  --pswp-icon-stroke-width: 0;
+  --pswp-placeholder-bg: var(--paper);
+  --pswp-error-text-color: var(--ink);
+}
+
+/* Caption bar along the bottom edge. */
+.pswp__caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.9rem var(--gutter) 1.2rem;
+  font-family: var(--font);
+  color: var(--ink);
+  text-align: center;
+}
+
+.pswp__caption .cap-title {
+  display: block;
+  font-weight: 600;
+}
+
+.pswp__caption .cap-detail {
+  display: block;
+  color: var(--graphite);
+  font-size: var(--step-sm);
+}

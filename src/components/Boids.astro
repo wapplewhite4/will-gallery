@@ -1,14 +1,25 @@
 ---
-/* Full-viewport background boids layer with drag-scatter */
+/**
+ * Boids.astro — full-viewport flocking animation that sits behind the page content.
+ *
+ * Use it through BaseLayout's "background" slot (<Boids slot="background" />) so it
+ * renders before <main> and stays underneath the artwork.
+ *
+ * - Boids are drawn in graphite at reduced opacity so they read as pencil marks.
+ * - Visitors with "reduce motion" turned on get a single still frame, no animation.
+ * - The loop stops while the tab is hidden and resumes when it's visible again.
+ * - Mouse/touch attraction and fast-drag scatter behave as before.
+ */
 ---
 <style>
   /* Fixed, page-wide canvas behind content */
   .boids-layer {
     position: fixed;
     inset: 0;                 /* top/right/bottom/left: 0 */
-    z-index: 0;               /* behind your .site-content (z-index:1) and navbar (z-index:50) */
+    z-index: 0;               /* behind .site-content (z-index: 1) and the header (z-index: 2) */
     pointer-events: none;     /* don’t block clicks/scrolls */
   }
+
   .boids-layer canvas {
     width: 100%;
     height: 100%;
@@ -219,6 +230,7 @@
     const W = canvas.width / DPR, H = canvas.height / DPR;
     ctx.clearRect(0,0,W,H);
     ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(98, 102, 109, 0.55)'; // graphite (--graphite) at partial opacity
     for (const b of boids) {
       const ang = Math.atan2(b.vy, b.vx);
       const size = 4;
@@ -232,6 +244,34 @@
   }
 
   // ----- Loop -----
-  function loop() { step(); draw(); requestAnimationFrame(loop); }
-  loop();
+  // Respect the OS "reduce motion" setting: show one still frame and stop there.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let rafId = 0;
+
+  function loop() {
+    step();
+    draw();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (rafId || reduceMotion.matches || document.hidden) return;
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function stop() {
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+  }
+
+  // Pause while the tab is in the background; resume when it comes back.
+  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  // React if the visitor changes their motion preference while the page is open.
+  reduceMotion.addEventListener('change', () => (reduceMotion.matches ? (stop(), draw()) : start()));
+
+  // Redraw the still frame on resize (resizing clears the canvas).
+  window.addEventListener('resize', () => { if (!rafId) draw(); });
+
+  draw();
+  start();
 </script>
