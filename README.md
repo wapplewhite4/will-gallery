@@ -46,6 +46,12 @@ Only needed on a new computer.
    git config user.name "Will Applewhite"
    ```
 
+4. Create the staging folder where raw scans and photos go before they're prepared:
+
+   ```sh
+   mkdir -p ~/Pictures/portfolio_site_image_staging/originals_done
+   ```
+
 Always work in this cloned folder. Don't upload files through GitHub's website, or your
 local copy and GitHub drift apart.
 
@@ -61,9 +67,20 @@ git switch main
 git pull
 ```
 
-### 2. Gather your scans or photos in one folder
+### 2. Put your scans or photos in the staging folder
 
-Any folder outside the repo works, e.g. `~/Desktop/new-work`.
+New images always go in **`/Users/will/Pictures/portfolio_site_image_staging`**
+(`~/Pictures/portfolio_site_image_staging` in commands). Put them directly in that folder, not in a subfolder:
+`pnpm images` reads only the top level, and the `originals_done/` subfolder holds raw
+originals you've already added (see step 7).
+
+How the folders fit together:
+
+| Folder | What's in it |
+| --- | --- |
+| `~/Pictures/portfolio_site_image_staging/` | Raw scans/photos waiting to be prepared (input) |
+| `~/dev/will-gallery-git/src/images/` | Finished, web-ready JPEGs made by `pnpm images` (output, committed to the repo) |
+| `~/Pictures/portfolio_site_image_staging/originals_done/` | Raw originals moved aside after they've been added |
 
 **Good scans/photos:** straight-on, evenly lit, cropped to the board or to the board
 plus a little margin, colours checked against the real piece. Higher resolution is
@@ -73,17 +90,24 @@ fine; the next step shrinks it.
 Either set Camera → Formats → "Most Compatible" on the phone, or convert on the Mac:
 
 ```sh
-cd ~/Desktop/new-work
+cd ~/Pictures/portfolio_site_image_staging
 find . -maxdepth 1 -iname '*.heic' -exec sh -c 'sips -s format jpeg "$1" --out "${1%.*}.jpg"' _ {} \;
 ```
 
-Then remove or move the .heic files so they aren't processed in the next step.
+Then move the .heic originals out of the way so the next step doesn't try to read them:
+
+```sh
+find ~/Pictures/portfolio_site_image_staging -maxdepth 1 -iname '*.heic' -exec mv {} ~/Pictures/portfolio_site_image_staging/originals_done/ \;
+```
 
 ### 3. Prepare the images
 
+This reads the raw files from the staging folder and writes the finished JPEGs into
+the repo's `src/images/` folder.
+
 ```sh
 cd ~/dev/will-gallery-git
-pnpm images ~/Desktop/new-work
+pnpm images ~/Pictures/portfolio_site_image_staging
 ```
 
 For each image this:
@@ -101,9 +125,9 @@ overwrite a file that already exists, so it's safe to run twice.
 Options:
 
 ```sh
-pnpm images ~/Desktop/new-work/one-piece.png
-pnpm images ~/Desktop/new-work --max 3000
-pnpm images ~/Desktop/new-work --out src/images/exhibition
+pnpm images ~/Pictures/portfolio_site_image_staging/one-piece.png
+pnpm images ~/Pictures/portfolio_site_image_staging --max 3000
+pnpm images ~/Pictures/portfolio_site_image_staging --out src/images/exhibition
 ```
 
 **Why bother?** Every file committed stays in the repo's history forever. Raw scans
@@ -188,6 +212,19 @@ minutes; the build converts only the new images.
 
 To preview before going live instead, see
 [Previewing changes](#previewing-changes-before-they-go-live).
+
+### 7. Clear the staging folder
+
+Once the pieces are live, move the raw originals into `originals_done/` so the staging
+folder is empty for next time:
+
+```sh
+find ~/Pictures/portfolio_site_image_staging -maxdepth 1 -type f ! -name '.DS_Store' -exec mv {} ~/Pictures/portfolio_site_image_staging/originals_done/ \;
+```
+
+The finished versions are already in the repo, so `originals_done/` is just the raw
+files. It isn't a backup: keep full-resolution masters backed up separately, and empty
+`originals_done/` whenever you like.
 
 ---
 
