@@ -147,19 +147,20 @@ the file name exactly as it appears in `src/images/`:
 
 ```json
 {
-  "10JAN_final.png": {
+  "10jan_final.jpg": {
     "title": "Orange-Lime",
     "year": "2025",
+    "date": "2026-01-10",
     "medium": "Tea, Gouache, Charcoal, & Pen on Board",
     "size": "11x11 in"
   },
   "orange-lime-study.jpg": {
     "title": "Orange-Lime Study",
     "year": "2026",
+    "date": "2026-03",
     "medium": "Gouache & Pen on Board",
     "size": "8x10 in",
-    "alt": "Green and orange geometric shapes radiating from a central circle",
-    "order": 1
+    "alt": "Green and orange geometric shapes radiating from a central circle"
   }
 }
 ```
@@ -173,7 +174,8 @@ All fields are optional:
 | `medium` | Lightbox caption line 2, with the size |
 | `size` | Shown after the medium |
 | `alt` | Description read by screen readers. If left out, it's "*Title* by William Applewhite" |
-| `order` | Lower numbers show first in the grid. Pieces without it follow, A–Z by file name |
+| `date` | When it was finished, for ordering only (not shown): `"2025"`, `"2025-07"` or `"2025-07-18"`. If left out, `year` is used |
+| `order` | Pins a piece to the top of the grid, above the dated ones; lower numbers first |
 
 A piece with no entry still appears in the grid, with no caption.
 
@@ -181,9 +183,22 @@ A piece with no entry still appears in the grid, with no caption.
 no comma after the last one; all text in double quotes. If you get it wrong, the build
 fails with an error pointing at the line (see [Troubleshooting](#troubleshooting)).
 
-**Ordering tips:** to feature a few pieces at the top, give them `"order": 1`, `2`,
-`3`… Everything else stays alphabetical by file name. File names like `2026-03-...`
-will naturally sort by date.
+**How the grid is ordered:**
+
+1. Pieces with an `order` number, lowest first. Use this to pin a few favourites to
+   the top; leave it out otherwise.
+2. Pieces with a `date` (or, failing that, a `year`), **newest first**.
+3. Pieces with neither, A–Z by file name, at the end.
+
+Use the most precise date you know. Pieces with only a year sort after the pieces
+from that year with fuller dates; pieces with the same date fall back to file-name
+order. A date in the wrong format (like `"July 2025"`) stops the build with a message
+naming the file. To show oldest work first instead, set `NEWEST_FIRST = false` in
+`src/lib/artworks.ts`.
+
+`date` is only for ordering; the caption still shows `year`, so a piece finished in
+January 2026 that you consider a 2025 work can have `"year": "2025"` and
+`"date": "2026-01-10"`.
 
 ### 5. Check it locally
 

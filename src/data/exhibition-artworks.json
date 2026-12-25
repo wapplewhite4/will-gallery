@@ -2,7 +2,7 @@
   {
     "id": "art_001",
     "slug": "orange-lime",
-    "image": "10JAN_final.png",
+    "image": "10jan_final.jpg",
     "price": 750,
     "currency": "USD",
     "status": "available",
@@ -11,7 +11,7 @@
   {
     "id": "art_002",
     "slug": "reactor",
-    "image": "10JAN_2_final.png",
+    "image": "10jan_2_final.jpg",
     "price": 750,
     "currency": "USD",
     "status": "available",
@@ -56,7 +56,7 @@
   {
     "id": "art_007",
     "slug": "three",
-    "image": "13JAN.png",
+    "image": "13jan.jpg",
     "price": 400,
     "currency": "USD",
     "status": "available",
@@ -83,7 +83,7 @@
   {
     "id": "art_010",
     "slug": "balance",
-    "image": "11JAN.png",
+    "image": "11jan.jpg",
     "price": 450,
     "currency": "USD",
     "status": "available",
@@ -110,7 +110,7 @@
   {
     "id": "art_013",
     "slug": "bug",
-    "image": "13JAN_2.png",
+    "image": "13jan_2.jpg",
     "price": 200,
     "currency": "USD",
     "status": "available",
